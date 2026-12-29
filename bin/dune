@@ -1,0 +1,4 @@
+(executable
+ (public_name opassage)
+ (name main)
+ (libraries opassage))
