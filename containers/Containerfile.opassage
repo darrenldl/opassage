@@ -1,0 +1,25 @@
+FROM docker.io/alpine:3.22
+
+USER root
+RUN apk add linux-headers
+RUN apk add make
+RUN apk add clang
+RUN apk add opam
+RUN apk add git
+RUN apk add python3
+RUN apk add perf
+
+# RUN ln -s $(which opam-2.2) /usr/local/bin/opam
+RUN opam --version
+RUN apk add bash
+RUN opam init --disable-sandboxing
+RUN opam install --yes dune
+RUN opam install --yes utop ocp-indent
+
+COPY . /root/opassage
+# RUN chown -R root:root /home/opam/opassage
+
+WORKDIR /root/opassage
+RUN eval $(opam env) && dune build @opam
+RUN opam install --yes . --deps-only --with-test
+RUN echo 'eval $(opam env)' >> /root/.bash_profile
