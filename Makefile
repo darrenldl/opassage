@@ -36,25 +36,25 @@ opam-file:
 .PHONY: release-build
 release-build : opam-file
 	python3 update-version-string.py
-	dune build --release bin/opassage.exe
+	dune build --release bin/main.exe
 	mkdir -p release
-	cp -f _build/default/bin/opassage.exe release/opassage
+	cp -f _build/default/bin/main.exe release/opassage
 	chmod 755 release/opassage
 
 .PHONY: release-static-build
 release-static-build : opam-file
 	python3 update-version-string.py
-	OCAMLPARAM='_,ccopt=-static' dune build --release bin/opassage.exe
+	OCAMLPARAM='_,ccopt=-static' dune build --release bin/main.exe
 	mkdir -p release
-	cp -f _build/default/bin/opassage.exe release/opassage
+	cp -f _build/default/bin/main.exe release/opassage
 	chmod 755 release/opassage
 
 .PHONY: release-static-build-arm
 release-static-build-arm :
 	python3 update-version-string.py
-	OCAMLPARAM='_,ccopt=-static,fPIC' dune build --release bin/opassage.exe
+	OCAMLPARAM='_,ccopt=-static,fPIC' dune build --release bin/main.exe
 	mkdir -p release
-	cp -f _build/default/bin/opassage.exe release/opassage
+	cp -f _build/default/bin/main.exe release/opassage
 	chmod 755 release/opassage
 
 .PHONY: tests
