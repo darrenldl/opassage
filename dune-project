@@ -5,21 +5,26 @@
 (generate_opam_files true)
 
 (source
- (github username/reponame))
+ (github darrenldl/opassage))
 
-(authors "Author Name <author@example.com>")
+(authors "Darren Li <darrenldldev@gmail.com>")
 
-(maintainers "Maintainer Name <maintainer@example.com>")
+(maintainers "Darren Li <darrenldldev@gmail.com>")
 
-(license LICENSE)
+(license MIT)
 
-(documentation https://url/to/documentation)
+; (documentation https://url/to/documentation)
 
 (package
  (name opassage)
  (synopsis "A short synopsis")
  (description "A longer description")
- (depends ocaml)
+ (depends
+   ocaml
+   (containers (>= "3.12"))
+   (fmt (>= "0.9.0"))
+   (cmdliner (>= "2.0.0"))
+   )
  (tags
   ("add topics" "to describe" your project)))
 
