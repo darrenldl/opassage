@@ -1,2 +1,2 @@
 # opassage
-Fork of passage in OCaml with extensions
+Fork of passage in OCaml with some enhancements
