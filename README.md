@@ -92,6 +92,7 @@ Given `TYPE`, `PAYLOAD` and `SIGN_PRIKEY`, we derive the envelope ID (`ENVELOPE_
 and content as follows:
 
 ```
+// ENVELOPE_ID is used in the suffix .ENVELOPE_ID.envelope
 ENVELOPE_ID         = HASH(PAE(TYPE, PAYLOAD) + SIGN_PUBKEY(SIGN_PRIKEY))
 
 CONTENT             =
