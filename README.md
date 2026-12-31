@@ -4,11 +4,10 @@ Fork of passage in OCaml with some enhancements
 
 ## High-level goals
 
-- Provides git-based personal password management with multiple age keys
-  which can be a mix of age-encrypted and unencrypted keys.
+- Provides git-based personal password management with multiple keys
+  which can be a mix of encrypted-at-rest and unencrypted keys
     - Team secret management is not explicitly in scope.
 - Provides resistance against malicious repository modification and access
-  through minisign keys.
 
 ## Technical requirements
 
@@ -32,25 +31,32 @@ Fork of passage in OCaml with some enhancements
 - age key pairs are used for confidentiality
 - minisign key pairs for authentication
 
+### Structure
+
+- Storage is divided into two directories:
+    - `keys/` is offline/local to the machine and contains the age and minisign
+      key pairs
+    - `store/` is the Git-backed storage of entries, referred to as repository
+      (repo for short) below
+- RANDOM-ID consists of 10 ASCII digit and lower case characters
+    - RANDOM-ID is purely to avoid (file) naming collision in file naming and
+      has no significance on security
+
+### Entry data
+
+The following may appear in any directory `DIR`:
+
+- `entry-RANDOM-ID.age`
+
 ### Metadata
 
-#### Repo-wide metadata
-
-The following are only stored in the root directory:
+The following may appear in any directory `DIR`:
 
 - `.claims/`
     - Directory containing claim envelopes
 - `.claims/claim-RANDOM-ID.envelope`
-    - Claim envelope file, see sections "Envelope and payload" and "Claim
+    - Claim envelope file, see sections "Envelope" and "Claim
       payload" for details
-    - RANDOM-ID consists of 10 ASCII digit and lower case characters
-    - RANDOM-ID is purely to avoid collision in file naming and has no impact
-      on security
-
-#### Directory level metadata
-
-The following may be stored in any directory `DIR`:
-
 - `.age-recipients`
     - This contains the public keys to encrypt the files to for `DIR` and any further entries `DIR/**`
     - For a given file, if multiple parent directories contain `.age-recipients`,
@@ -61,35 +67,31 @@ The following may be stored in any directory `DIR`:
     - This contains the mapping from file system name to entry name for the
       immediate children in `DIR`
 
-### Envelope and payload
+### Envelope
 
 Design is based on [DSSE envelope design](https://github.com/dsse-lf/dsse/blob/master/protocol.md)
 
 ```
 {
-    "type": "<TYPE>",
+    "type": "BASE64(<TYPE>)",
     "payload": "PAE(<TYPE>, <PAYLOAD>)",
     "signatures": [
         {
-            "keyid": "<MINISIGN_PUBKEY_1>",
-            "sig": "<MINISIG_1>"
-        },
-        {
-            "keyid": "<MINISIGN_PUBKEY_2>",
-            "sig": "<MINISIG_2>"
+            "keyid": "<SIGN_PUBKEY(SIGN_PRIKEY)>",
+            "sig": "BASE64(SIGN(PAE(<TYPE>, <PAYLOAD>), SIGN_PRIKEY))"
         }
     ]
 }
 ```
 
-where
+Functions and symbols:
 
-PAE is a simplified version of DDSEv1's "Pre-Authentication Encoding"
+(`PAE` below is a modified version of DDSEv1's "Pre-Authentication Encoding")
 
 ```
-PAE(type, payload)  = LEN(type)
+PAE(type, payload)  = LEN(BASE64(type))
                       + SP
-                      + type
+                      + BASE64(type)
                       + SP
                       + LEN(BASE64(payload))
                       + SP
@@ -98,24 +100,42 @@ BASE64(s)           = Base64 encoding of s
 +                   = concatenation
 SP                  = ASCII space (0x20)
 LEN(s)              = ASCII decimal encoding of byte length of s, with no leading zeros
+SIGN_PUBKEY(prikey) = public key corresponding to the private key prikey for signing
+SIGN_PRIKEY         = private key for signing
 ```
-
-and signatures are made over `PAE(<TYPE>, <PAYLOAD>)`
 
 ### Claim payload
 
-Trust claim
+Trust key
 
 ```
 {
-    "type": "trust",
+    "type": "trust_key",
     "issue_timestamp": "2026-12-12T11:22:33Z",
-    "to_be_trusted": "<signing public key to be trusted>",
+    "key_to_be_trusted": "<minisign public key to be trusted>"
 }
 ```
 
-### Structure
+Trust entry in directory `DIR`
 
-Root directroy must contain `.age-recipients` file
+```
+{
+    "type": "trust_entry",
+    "issue_timestamp": "2026-12-12T11:22:33Z",
+    "entry_masked_path": "<Masked full repo path to entry>",
+    "blake2b_hash": "<BLAKE2b hash of entry file>",
+}
+```
 
-Non-empty directories must contain `.lookup file
+TODO: fix blake2b digest size
+
+Trust `.age-recipients` file in directory `DIR`
+
+```
+{
+    "type": "trust_age_recipients_file",
+    "issue_timestamp": "2026-12-12T11:22:33Z",
+    "scope": "<Full repo path of DIR>",
+    "blake2b_hash": "<BLAKE2b hash of .age-recipients file>"
+}
+```
