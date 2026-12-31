@@ -137,11 +137,11 @@ Trust entry in directory `DIR`
     "type": "trust_entry",
     "issue_timestamp": "2026-12-12T11:22:33Z",
     "entry_masked_path": "<Masked full repo path to entry>",
-    "blake2b_hash": "<BLAKE2b hash of entry file>",
+    "digest_algo": "blake2b",
+    "digest_size_bytes": 64,
+    "digest": "<BLAKE2b hash of entry age file>"
 }
 ```
-
-TODO: fix blake2b digest size
 
 Trust `.age-recipients` file in directory `DIR`
 
@@ -150,6 +150,8 @@ Trust `.age-recipients` file in directory `DIR`
     "type": "trust_age_recipients_file",
     "issue_timestamp": "2026-12-12T11:22:33Z",
     "scope": "<Full repo path of DIR>",
-    "blake2b_hash": "<BLAKE2b hash of .age-recipients file>"
+    "digest_algo": "blake2b",
+    "digest_size_bytes": 64,
+    "digest": "<BLAKE2b hash>"
 }
 ```
