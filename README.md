@@ -39,6 +39,13 @@ Fork of passage in OCaml with some enhancements
     - `store/` is the Git-backed storage of entries, referred to as repository
       (repo for short) below
 
+### Paths
+
+- Unmasked paths
+    - These are the original paths provided by users
+- Masked paths
+    - These are the at-rest paths on repo
+
 ### Metadata
 
 The following appear only at repo root:
@@ -136,7 +143,7 @@ Trust entry in directory `DIR`
 {
     "type": "trust_entry",
     "issue_timestamp": "2026-12-12T11:22:33Z",
-    "entry_masked_path": "<Masked full repo path to entry>",
+    "entry_masked_path": "<Masked repo path to entry>",
     "digest_algo": "blake2b",
     "digest_size_bytes": 64,
     "digest": "<BLAKE2b hash of entry age file>"
@@ -149,7 +156,7 @@ Trust `.age-recipients` file in directory `DIR`
 {
     "type": "trust_age_recipients_file",
     "issue_timestamp": "2026-12-12T11:22:33Z",
-    "scope": "<Full repo path of DIR>",
+    "masked_scope": "<Masked repo path of DIR>",
     "digest_algo": "blake2b",
     "digest_size_bytes": 64,
     "digest": "<BLAKE2b hash>"
