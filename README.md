@@ -38,23 +38,21 @@ Fork of passage in OCaml with some enhancements
       key pairs
     - `store/` is the Git-backed storage of entries, referred to as repository
       (repo for short) below
-- RANDOM-ID consists of 10 ASCII digit and lower case characters
-    - RANDOM-ID is purely to avoid (file) naming collision in file naming and
-      has no significance on security
-
-### Entry data
-
-The following may appear in any directory `DIR`:
-
-- `entry-RANDOM-ID.age`
 
 ### Metadata
+
+The following appear only at repo root:
+
+- `.entry-id-key.age`
+    - Encrypted copy of `ENTRY_ID_KEY` used to generate `ENTRY_ID`
+    - See "Entry data" section for details
+- `.mask-key.age`
 
 The following may appear in any directory `DIR`:
 
 - `.claims/`
     - Directory containing claim envelopes
-- `.claims/claim-RANDOM-ID.envelope`
+- `.claims/claim.ENVELOPE_ID.envelope`
     - Claim envelope file, see sections "Envelope" and "Claim
       payload" for details
 - `.age-recipients`
@@ -67,28 +65,44 @@ The following may appear in any directory `DIR`:
     - This contains the mapping from file system name to entry name for the
       immediate children in `DIR`
 
+### Entry data
+
+The following may appear in any directory `DIR`:
+
+- `entry-ENTRY_ID.age`
+
+where
+
+```
+ENTRY_ID = HMAC(ENTRY_ID_KEY, repo path of entry)
+```
+
 ### Envelope
 
 Design is based on [DSSE envelope design](https://github.com/dsse-lf/dsse/blob/master/protocol.md)
 
-```
-{
-    "type": "BASE64(<TYPE>)",
-    "payload": "PAE(<TYPE>, <PAYLOAD>)",
-    "signatures": [
-        {
-            "keyid": "<SIGN_PUBKEY(SIGN_PRIKEY)>",
-            "sig": "BASE64(SIGN(PAE(<TYPE>, <PAYLOAD>), SIGN_PRIKEY))"
-        }
-    ]
-}
-```
-
-Functions and symbols:
-
-(`PAE` below is a modified version of DDSEv1's "Pre-Authentication Encoding")
+Given `TYPE`, `PAYLOAD` and `SIGN_PRIKEY`, we derive the envelope ID (`ENVELOPE_ID`)
+and content as follows:
 
 ```
+ENVELOPE_ID         = HASH(PAE(TYPE, PAYLOAD) + SIGN_PUBKEY(SIGN_PRIKEY))
+
+CONTENT             =
+    {
+        "type": "<BASE64(TYPE)>",
+        "payload": "<PAE(TYPE, PAYLOAD)>",
+        "signature":
+            {
+                "keyid": "<SIGN_PUBKEY(SIGN_PRIKEY)>",
+                "sig": "<BASE64(SIGN(PAE(TYPE, PAYLOAD), SIGN_PRIKEY))>"
+            }
+    }
+```
+
+where
+
+```
+// PAE below is a modified version of DDSEv1's "Pre-Authentication Encoding"
 PAE(type, payload)  = LEN(BASE64(type))
                       + SP
                       + BASE64(type)
