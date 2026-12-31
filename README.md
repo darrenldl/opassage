@@ -53,9 +53,11 @@ The following appear only at repo root:
 - `.entry-id-key.age`
     - Encrypted copy of `ENTRY_ID_KEY` used to generate `ENTRY_ID`
     - See "Entry data" section for details
-- `.mask-key.age`
+- `.dir-mask-key.age`
+    - Encrypted copy of `MASK_KEY` used to compute masked paths for directories
+    - See "Masked directory path computation" section for details
 
-The following may appear in any directory `DIR`:
+The following may appear in any masked directory `DIR`:
 
 - `.claims/`
     - Directory containing claim envelopes
@@ -68,21 +70,39 @@ The following may appear in any directory `DIR`:
       the closest `.age-recipients` take precedence.
     - For example, given entry `/A/B/SECRET`, if there exist `/A/.age-recipients` and `A/B/.age-recipients`,
       only `A/B/.age-recipients` is used during encryption of `/A/B/SECRET`
-- `.lookup.age`
-    - This contains the mapping from file system name to entry name for the
-      immediate children in `DIR`
+- `.unmasked.age`
+    - Encrypted copy of the unmasked path of `DIR`
 
-### Entry data
+### Directory path and entry name masking
 
-The following may appear in any directory `DIR`:
+Directory path masking:
 
-- `entry-ENTRY_ID.age`
+```
+MASK(MASK_KEY, dir_path) = HMAC(MASK_KEY, dir_path)
+```
+
+Entry name masking via `ENTRY_ID`:
+
+```
+entry-ENTRY_ID.age
+```
 
 where
 
 ```
-ENTRY_ID = HMAC(ENTRY_ID_KEY, repo path of entry)
+ENTRY_ID = HMAC(ENTRY_ID_KEY, unmasked repo path of entry)
 ```
+
+Example:
+
+Suppose an entry `example.com/email/user0` is created, the corresponding
+at-rest file tree then reads as follows:
+
+- `<MASK(MASK_KEY, "example.com")>`
+    - `.unmasked.age` contains encrypted text "example.com"
+    - `<MASK(MASK_KEY, "example.com/email")>`
+        - `.unmasked.age` contains encrypted text "example.com/email"
+        - `entry-<HMAC(ENTRY_ID_KEY, "example.com/email/user0)>.age`
 
 ### Envelope
 
