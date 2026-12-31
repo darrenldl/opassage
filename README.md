@@ -52,10 +52,10 @@ The following appear only at repo root:
 
 - `.entry-id-key.age`
     - Encrypted copy of `ENTRY_ID_KEY` used to generate `ENTRY_ID`
-    - See "Entry data" section for details
+    - See section "Directory path and entry name masking" for details
 - `.dir-mask-key.age`
     - Encrypted copy of `MASK_KEY` used to compute masked paths for directories
-    - See "Masked directory path computation" section for details
+    - See section "Directory path and entry name masking" for details
 
 The following may appear in any masked directory `DIR`:
 
