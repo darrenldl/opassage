@@ -65,9 +65,9 @@ The following may appear in any masked directory `DIR`:
     - This contains the public keys to encrypt the files to for `DIR` and any further entries `DIR/**`
     - For a given file, if multiple parent directories contain `.age-recipients`,
       the closest `.age-recipients` take precedence.
-    - For example, given entry `/A/B/SECRET`, if there exist `/A/.age-recipients` and `A/B/.age-recipients`,
-      only `A/B/.age-recipients` is used during encryption of `/A/B/SECRET`
-- `.unmasked.age`
+    - For example, given entry `/A/B/SECRET`, if there exist `/A/.age-recipients` and `/A/B/.age-recipients`,
+      only `/A/B/.age-recipients` is used during encryption of `/A/B/SECRET`
+- `.unmasked-path.age`
     - Encrypted copy of the unmasked path of `DIR`
 
 ### Directory path and entry name masking
