@@ -50,11 +50,8 @@ Fork of passage in OCaml with some enhancements
 
 The following appear only at repo root:
 
-- `.entry-id-key.age`
-    - Encrypted copy of `ENTRY_ID_KEY` used to generate `ENTRY_ID`
-    - See section "Directory path and entry name masking" for details
-- `.dir-mask-key.age`
-    - Encrypted copy of `MASK_KEY` used to compute masked paths for directories
+- `.path-mask-key.age`
+    - Encrypted copy of `PATH_MASK_KEY` used to compute masked paths and entry IDs
     - See section "Directory path and entry name masking" for details
 
 The following may appear in any masked directory `DIR`:
@@ -75,22 +72,10 @@ The following may appear in any masked directory `DIR`:
 
 ### Directory path and entry name masking
 
-Directory path masking:
+Masking function:
 
 ```
-MASK(MASK_KEY, dir_path) = HMAC(MASK_KEY, dir_path)
-```
-
-Entry name masking via `ENTRY_ID`:
-
-```
-entry-ENTRY_ID.age
-```
-
-where
-
-```
-ENTRY_ID = HMAC(ENTRY_ID_KEY, unmasked repo path of entry)
+MASK(PATH_MASK_KEY, dir_path) = HMAC(PATH_MASK_KEY, dir_path)
 ```
 
 Example:
@@ -98,11 +83,17 @@ Example:
 Suppose an entry `example.com/email/user0` is created, the corresponding
 at-rest file tree then reads as follows:
 
-- `<MASK(MASK_KEY, "example.com")>`
-    - `.unmasked.age` contains encrypted text "example.com"
-    - `<MASK(MASK_KEY, "example.com/email")>`
-        - `.unmasked.age` contains encrypted text "example.com/email"
-        - `entry-<HMAC(ENTRY_ID_KEY, "example.com/email/user0)>.age`
+- `<MASK(PATH_MASK_KEY, "example.com")>`
+    - `.unmasked-path.age` contains encrypted copy of text "example.com"
+    - `<MASK(PATH_MASK_KEY, "example.com/email")>`
+        - `.unmasked-path.age` contains encrypted copy of text "example.com/email"
+        - `<MASK(PATH_MASK_KEY, "example.com/email/user0)>.age`
+        - `<MASK(PATH_MASK_KEY, "example.com/email/user0)>.unmasked-path.age` contains encrypted copy of text "example.com/email/user0"
+
+Overall properties:
+
+- Masking is cheap and stateless, allowing distributed use without reconcilation of bookkeeping data
+- Unmasked path collisions surface as masked path collisions at repo/file system level
 
 ### Envelope
 
