@@ -142,17 +142,29 @@ SIGN_PRIKEY         = private key for signing
 
 ### Claim payload
 
-Trust key
+Trust signing key
 
 ```
 {
     "type": "trust_key",
     "issue_timestamp": "2026-12-12T11:22:33Z",
-    "key_to_be_trusted": "<minisign public key to be trusted>"
+    "sign_pubkey_to_be_trusted": "<public key to be trusted>"
 }
 ```
 
-Trust entry in directory `DIR`
+Trust `.path-mask-key.age` in repo root
+
+```
+{
+    "type": "trust_repo_root_path_mask_key_age",
+    "issue_timestamp": "2026-12-12T11:22:33Z",
+    "digest_algo": "blake2b",
+    "digest_size_bytes": 64,
+    "digest": "<BLAKE2b hash of .path-mask-key.age file>"
+}
+```
+
+Trust entry age file in directory `DIR`
 
 ```
 {
