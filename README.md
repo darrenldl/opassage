@@ -11,17 +11,18 @@ Fork of passage in OCaml with some enhancements
 
 ## Technical requirements
 
-- Secret value confidentiality against passive attacker
+- Entry value confidentiality against passive attacker
     - If an attacker has read-access of the repository, the secret values are
       not leaked
     - pass/passage already satisfies this requirement
-- Secret value confidentiality against active attacker
+- Entry value confidentiality against active attacker
     - If an attacker has read-write access to the repository, the secret values
       are not leaked even through continued usage
     - Not satisfieid out of the box in passage
-- Secret name confidentiality against passive/active attacker
+- Entry name confidentiality against passive/active attacker
     - If an attacker has read-write access to the repository, the secret
-      names/paths are not leaked even thorugh continued usage
+      names/paths are not leaked even through continued usage,
+      for instance, through modification of `.age-recipients` file
     - Not satisfied in pass/passage if online git repo is used
 
 ## Design (WIP)
@@ -95,7 +96,7 @@ Overall properties:
 - Masking is cheap and stateless, allowing distributed use without reconcilation of bookkeeping data
 - Unmasked path collisions surface as masked path collisions at repo/file system level
 - Masked paths are coupled to the unmasked paths tightly, preventing
-  unauthorised modification of file tree
+  undetected modifications of file tree
 
 ### Envelope
 
