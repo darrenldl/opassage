@@ -94,6 +94,8 @@ Overall properties:
 
 - Masking is cheap and stateless, allowing distributed use without reconcilation of bookkeeping data
 - Unmasked path collisions surface as masked path collisions at repo/file system level
+- Masked paths are coupled to the unmasked paths tightly, preventing
+  unauthorised modification of file tree
 
 ### Envelope
 
