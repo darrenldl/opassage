@@ -17,12 +17,12 @@ Fork of passage in OCaml with some enhancements
     - pass/passage already satisfies this requirement
 - Entry value confidentiality against active attacker
     - If an attacker has read-write access to the repository, the secret values
-      are not leaked even through continued usage
-    - Not satisfieid out of the box in passage
-- Entry name confidentiality against passive/active attacker
-    - If an attacker has read-write access to the repository, the secret
-      names/paths are not leaked even through continued usage,
+      are not leaked even through continued usage,
       for instance, through modification of `.age-recipients` file
+    - Not satisfieid out of the box in passage
+- Entry name/path confidentiality against passive/active attacker
+    - If an attacker has read-write access to the repository, the secret
+      names/paths are not leaked
     - Not satisfied in pass/passage if online git repo is used
 
 ## Design (WIP)
@@ -84,9 +84,9 @@ Example:
 Suppose an entry `example.com/email/user0` is created, the corresponding
 at-rest file tree then reads as follows:
 
-- `<MASK(PATH_MASK_KEY, "example.com")>`
+- `<MASK(PATH_MASK_KEY, "example.com")>/`
     - `.unmasked-path.age` contains encrypted copy of text "example.com"
-    - `<MASK(PATH_MASK_KEY, "example.com/email")>`
+    - `<MASK(PATH_MASK_KEY, "example.com/email")>/`
         - `.unmasked-path.age` contains encrypted copy of text "example.com/email"
         - `<MASK(PATH_MASK_KEY, "example.com/email/user0)>.age`
         - `<MASK(PATH_MASK_KEY, "example.com/email/user0)>.unmasked-path.age` contains encrypted copy of text "example.com/email/user0"
@@ -115,7 +115,7 @@ CONTENT             =
         "payload": "<PAE(TYPE, PAYLOAD)>",
         "signature":
             {
-                "keyid": "<SIGN_PUBKEY(SIGN_PRIKEY)>",
+                "pubkey": "<SIGN_PUBKEY(SIGN_PRIKEY)>",
                 "sig": "<BASE64(SIGN(PAE(TYPE, PAYLOAD), SIGN_PRIKEY))>"
             }
     }
